@@ -1,5 +1,7 @@
 // All cell indices are row-major. The seed plus game and difficulty reproduce a level.
-export const modes=['nonogram','mines','lights','flow','soko'];
+import {numberGame} from './numbers.js';
+import {mahjongGame,mergeGame} from './tiles.js';
+export const modes=['nonogram','mines','lights','flow','soko','sudoku','2048','threes','mahjong','kenken','kakuro'];
 export function random(seed){
   let a=seed>>>0;
   return ()=>{a=(a+0x6d2b79f5)>>>0;let x=Math.imul(a^(a>>>15),1|a);
@@ -165,6 +167,9 @@ function sokoban(g,r){
   return Object.assign(g,best);
 }
 export function generate(mode,d,seed){
+  if(['sudoku','kenken','kakuro'].includes(mode))return numberGame(mode,d,seed,random(seed));
+  if(mode==='mahjong')return mahjongGame(d,seed,random(seed));
+  if(mode==='2048'||mode==='threes')return mergeGame(mode,d,seed);
   const n=({nonogram:[5,7,9],mines:[8,10,12],lights:[3,4,5],flow:[5,6,8],soko:[6,7,8]})[mode][d];
   const g={mode,d,seed:seed>>>0,n,status:'playing'},r=random(seed);
   if(mode==='nonogram')return nonogram(g,r);

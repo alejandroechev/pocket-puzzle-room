@@ -1,9 +1,12 @@
 # Puzzles
 
 [Descargar el APK firmado para Android](https://github.com/alejandroechev/pocket-puzzle-room/releases/latest/download/Puzzles.apk).
-Cinco juegos sin conexión: Nonogramas, Buscaminas, Luces fuera, Conexiones (une los pares y llena la cuadrícula) y Sokoban. **Juegos** cambia de mesa sin perder la partida. **Nuevo** genera otro reto con la dificultad elegida; **Reiniciar** conserva la semilla. Cada juego guarda su tablero y hasta 45 acciones para deshacer en el dispositivo.
+Once juegos sin conexión: Nonogramas, Buscaminas, Luces fuera, Conexiones, Sokoban, Sudoku, 2048, Threes, Mahjong solitario, KenKen y Kakuro. **Juegos** cambia de mesa sin perder la partida. **Nuevo** genera otro reto con la dificultad elegida; **Reiniciar** conserva la semilla. Cada juego guarda su tablero y hasta 45 acciones para deshacer en el dispositivo.
 
 ## Generation
+- **Sudoku, KenKen, Kakuro:** generated solutions and clues with uniqueness-checked digit removal. Difficulty changes clue density or grid size; some digits remain as fixed clues.
+- **2048 / Threes:** seeded tile streams, directional swipes or buttons, separate full-slide and one-step merge rules, and three target values. These are goal-based variants, not guaranteed wins.
+- **Mahjong solitaire:** layered compact layouts with a generated sequence of legal matching pairs. Match the same inscription; a tile must be uncovered and unblocked on at least one horizontal side.
 - **Nonograms:** random clue grids accepted when row/column constraint propagation determines every cell.
 - **Minesweeper:** seeded mine placement after the first opening, excluding its neighborhood. Three board sizes/densities; not guaranteed guess-free.
 - **Lights Out:** scramble by legal presses and check minimum solution length by first-row enumeration and row chasing.

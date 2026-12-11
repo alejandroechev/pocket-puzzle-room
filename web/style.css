@@ -38,4 +38,17 @@ body[data-mode=soko] footer button{padding-inline:.25em}
 .solved .heading .eyebrow{color:#51401f}
 .solved #new{background:#ffdf96;color:#253039;border-color:#ffefc7}
 .solved #status{font-weight:700;color:#ffe4a7}
+.digits{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:495px}.digits button{min-width:40px;padding-inline:.45em}
+.digit-cell{background:#ffefd2;color:#234d68;border:1px solid #aeaa90;border-radius:2px}.digit-cell.given{background:#d8d6c6;color:#242b28}
+.digit-cell.cursor,.stone.cursor{outline:3px solid #f09442;outline-offset:-3px}
+.digit-cell.west{border-left:3px solid #405459}.digit-cell.east{border-right:3px solid #405459}.digit-cell.north{border-top:3px solid #405459}.digit-cell.south{border-bottom:3px solid #405459}
+body[data-mode=sudoku] #board,body[data-mode=kenken] #board,body[data-mode=kakuro] #board{gap:0;max-width:420px;padding:2px;background:#546261}
+body[data-mode=kenken]{--accent:#bcdda6;--panel:#334537}.cage{position:absolute;top:2%;left:5%;font-size:.52em;font-weight:700;color:#354337}
+body[data-mode=kakuro]{--accent:#9dd6e3;--panel:#254349}.sum-block{background:#325155;color:white;line-height:1.15}.sum-block small{font-size:.62em}
+body[data-mode="2048"]{--accent:#f1bf79;--panel:#48382c}body[data-mode=threes]{--accent:#ecabb7;--panel:#493745}
+body[data-mode="2048"] #board,body[data-mode=threes] #board{max-width:390px;touch-action:none;background:#293334;padding:5px;border-radius:12px;gap:5px}
+.number-tile{background:hsl(37 52% var(--tone));border:0;border-radius:8px;color:#221f21;font-size:clamp(1.05rem,6vw,2rem);font-weight:750;touch-action:none}
+body[data-mode=threes] .number-tile{background:hsl(335 36% var(--tone))}
+body[data-mode=mahjong]{--accent:#c0d6aa;--panel:#284b39}body[data-mode=mahjong] #board{padding:10px 9px 5px 3px;gap:3px}
+.stone{background:#fff1cf;color:#214e3b;border:1px solid #bba67e;border-bottom:4px solid #a68c65;transform:translate(calc(var(--z)*2px),calc(var(--z)*-2px));font-size:clamp(.85rem,3.8vw,1.35rem)}.stone:disabled{background:#a69f8a;color:#424d45}
 @media(prefers-reduced-motion:no-preference){.solved .heading{animation:win-in .32s ease-out}@keyframes win-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}}
