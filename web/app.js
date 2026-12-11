@@ -1,6 +1,6 @@
 import {modes,generate,neighbors,mark,mineCount,mineTap,lightTap,flowStart,flowStep,sokoWalk,sokoStep} from './engine.js';
 const meta={
-  nonogram:['Nonogramas','▦','Tinta y papel','Rellena las casillas que indican las pistas. Cada número es un grupo de casillas seguidas; deja al menos una vacía entre grupos. Usa × para marcar los huecos.'],
+  nonogram:['Nonogramas','▦','Tinta y papel','Rellena las casillas que indican las pistas. Cada número es un grupo de casillas seguidas; deja al menos una vacía entre grupos. Usa × para marcar los huecos. Con Duda puedes dejar un cuadrado azul en una casilla sin contarla como rellena. Tócala de nuevo para borrar la nota o usa Rellenar para confirmarla.'],
   mines:['Buscaminas','⚑','Campo de exploración','Descubre todas las casillas sin minas. El número indica cuántas minas hay entre sus ocho vecinas. Cambia a Bandera para señalar una sospecha. La primera apertura y sus vecinas son seguras.'],
   lights:['Luces fuera','✦','Circuito de ámbar','Apaga todas las luces. Cada toque invierte esa luz y sus vecinas de arriba, abajo, izquierda y derecha. Tocar dos veces la misma casilla se cancela.'],
   flow:['Conexiones','⌁','Trazos de color','Une los extremos con la misma letra sin cruzar líneas y cubre toda la cuadrícula. Arrastra desde un extremo o toca las casillas consecutivas. Para corregir, toca una parte de la línea; para rehacerla, toca su extremo.'],
@@ -40,7 +40,7 @@ $('undo').onclick=()=>{if(!session().history.length)return;session().g=JSON.pars
 function walk(dir){act(g=>sokoStep(g,dir));}
 function tap(i){const g=game();if(g.status!=='playing')return;
   switch(g.mode){
-    case 'nonogram':act(x=>mark(x,i,tool==='cross'?2:1));break;
+    case 'nonogram':act(x=>mark(x,i,{fill:1,cross:2,doubt:3}[tool]));break;
     case 'mines':act(x=>mineTap(x,i,tool==='flag'));break;
     case 'lights':act(x=>lightTap(x,i));break;
     case 'soko':if(g.boxes.includes(i)){if(neighbors(g.player,g.n).includes(i))walk(i-g.player);}else{const path=sokoWalk(g,i);if(path?.length)act(x=>{path.forEach(dir=>sokoStep(x,dir));return true;});}break;
@@ -63,7 +63,7 @@ board.onpointermove=e=>{if(!gesture||gesture.pointer!==e.pointerId||data.mode!==
 board.onpointerup=board.onpointercancel=board.onlostpointercapture=()=>{gesture=null;};
 document.addEventListener('keydown',e=>{if(data.mode!=='soko'||$('sheet').open||game().status!=='playing')return;const n=game().n,dir={ArrowUp:-n,ArrowDown:n,ArrowLeft:-1,ArrowRight:1}[e.key];if(dir){e.preventDefault();walk(dir);}});
 function tools(g){const t=$('tools');t.replaceChildren();
-  const options=g.mode==='nonogram'?[['fill','Rellenar'],['cross','Marcar ×']]:g.mode==='mines'?[['fill','Descubrir'],['flag','⚑ Bandera']]:[];
+  const options=g.mode==='nonogram'?[['fill','Rellenar'],['cross','Marcar ×'],['doubt','Duda']]:g.mode==='mines'?[['fill','Descubrir'],['flag','⚑ Bandera']]:[];
   for(const [id,title] of options){const b=button(title,()=>{tool=id;render();});b.setAttribute('aria-pressed',String(tool===id));t.append(b);}
   if(g.mode==='soko'){const pad=el('div','dpad');for(const [d,label,name] of [[-g.n,'↑','Arriba'],[-1,'←','Izquierda'],[g.n,'↓','Abajo'],[1,'→','Derecha']]){const b=button(label,()=>walk(d));b.setAttribute('aria-label',name);pad.append(b);}t.append(pad);}
 }
@@ -76,7 +76,7 @@ function render(){
     let b=button('',e=>{if(g.mode!=='flow'||e.detail===0)tap(i);},'tile'),desc='';
     if(g.mode==='nonogram'){
       if(i%g.n===0)board.append(el('span','clue rowclue',g.hints[0][i/g.n].join(' ')||'0'));
-      b.classList.add('paper');if(i%g.n===5)b.classList.add('guide');if(g.marks[i]===1)b.classList.add('filled');if(g.marks[i]===2)b.textContent='×';desc=['Vacía','Llena','Marcada'][g.marks[i]];
+      b.classList.add('paper');if(i%g.n===5)b.classList.add('guide');if(g.marks[i]===1)b.classList.add('filled');if(g.marks[i]===2)b.textContent='×';if(g.marks[i]===3)b.classList.add('doubt');desc=['Vacía','Llena','Marcada','Dudosa'][g.marks[i]];
     }else if(g.mode==='mines'){
       b.classList.add('mine');if(g.open[i]){const c=mineCount(g,i);b.dataset.count=c;b.classList.add('open');b.textContent=c||'';desc=`Descubierta, ${c} minas vecinas`;}
       else if(g.status==='lost'&&g.bombs[i]){b.textContent='✹';b.classList.add('hit');desc='Mina';}

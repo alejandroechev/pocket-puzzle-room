@@ -32,3 +32,4 @@ body[data-mode=soko] footer button{padding-inline:.25em}
   body[data-mode=soko] .heading{margin:0}
   body[data-mode=soko] header,body[data-mode=soko] footer{padding-block:3px}
 }
+.paper.doubt::after{content:'';position:absolute;inset:20%;background:#437db0;border:1px solid #284d70;border-radius:1px;pointer-events:none}

@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generate,solveNonogram,mark,mineTap,mineCount,neighbors,lightSolution,lightTap,flowStart,flowStep,sokoStep,sokoWalk} from '../web/engine.js';
 
+test('Nonogram notes toggle, accept replacements, and never stand in for confirmed ink',()=>{
+  const g={answer:[1,0],marks:[0,0],status:'playing'};
+  mark(g,0,3);assert.equal(g.status,'playing');mark(g,0,3);assert.equal(g.marks[0],0);
+  mark(g,1,3);mark(g,1,2);assert.equal(g.marks[1],2);
+  mark(g,0,3);mark(g,0,1);assert.equal(g.status,'won');
+});
+
 for(const d of [0,1,2]){
   test(`Nonogram tier ${d}: clues force a unique grid and marks win`,()=>{
     for(let seed=0;seed<25;seed++){
