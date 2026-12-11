@@ -48,7 +48,7 @@ jobs:
           strings = ET.parse(path)
           for name in ("app_name", "main_activity_title"):
               for entry in strings.findall(f"string[@name='{name}']"):
-                  entry.text = "Sala Lógica"
+                  entry.text = "Puzzles"
           strings.write(path, encoding="utf-8", xml_declaration=True)
           PY
       - name: Build universal APK
@@ -64,12 +64,12 @@ jobs:
           printf %s "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/zipalign" -P 16 -f 4 src-tauri/gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias puzzles --ks-pass env:APK_PASSWORD --key-pass env:APK_PASSWORD --out Sala-Logica.apk "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" verify --verbose Sala-Logica.apk
-          "$tools/aapt" dump badging Sala-Logica.apk > "$RUNNER_TEMP/badging.txt"
-          grep -Fx "application-label:'Sala Lógica'" "$RUNNER_TEMP/badging.txt"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias puzzles --ks-pass env:APK_PASSWORD --key-pass env:APK_PASSWORD --out Puzzles.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --verbose Puzzles.apk
+          "$tools/aapt" dump badging Puzzles.apk > "$RUNNER_TEMP/badging.txt"
+          grep -Fx "application-label:'Puzzles'" "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='app.stormlab.pocketpuzzleroom'" "$RUNNER_TEMP/badging.txt"
-          sha256sum Sala-Logica.apk > SHA256SUMS
+          sha256sum Puzzles.apk > SHA256SUMS
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,4 +78,4 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "$version"
           fi
-          gh release create "$version" Sala-Logica.apk SHA256SUMS --target "$GITHUB_SHA" --title "Sala Lógica $version" --notes "Descarga Sala-Logica.apk y ábrelo en Android para instalar o actualizar sin desinstalar. Cinco juegos de lógica sin conexión con niveles generados en tres dificultades."
+          gh release create "$version" Puzzles.apk SHA256SUMS --target "$GITHUB_SHA" --title "Puzzles $version" --notes "Descarga Puzzles.apk y ábrelo en Android para instalar o actualizar sin desinstalar. Cinco juegos de lógica sin conexión con niveles generados en tres dificultades."

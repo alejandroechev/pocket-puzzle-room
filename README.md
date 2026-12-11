@@ -1,6 +1,6 @@
-# Sala Lógica
+# Puzzles
 
-[Descargar el APK firmado para Android](https://github.com/alejandroechev/pocket-puzzle-room/releases/latest/download/Sala-Logica.apk).
+[Descargar el APK firmado para Android](https://github.com/alejandroechev/pocket-puzzle-room/releases/latest/download/Puzzles.apk).
 Cinco juegos sin conexión: Nonogramas, Buscaminas, Luces fuera, Conexiones (une los pares y llena la cuadrícula) y Sokoban. **Juegos** cambia de mesa sin perder la partida. **Nuevo** genera otro reto con la dificultad elegida; **Reiniciar** conserva la semilla. Cada juego guarda su tablero y hasta 45 acciones para deshacer en el dispositivo.
 
 ## Generation
