@@ -33,3 +33,9 @@ body[data-mode=soko] footer button{padding-inline:.25em}
   body[data-mode=soko] header,body[data-mode=soko] footer{padding-block:3px}
 }
 .paper.doubt::after{content:'';position:absolute;inset:20%;background:#437db0;border:1px solid #284d70;border-radius:1px;pointer-events:none}
+.solved .heading{background:#ffdf96;color:#253039;border-radius:14px;padding:6px 12px;border:2px solid #ffefc7;box-shadow:0 3px 14px #151c2455}
+.solved .heading #emblem{background:#333b40;color:#ffdc80;border:0}
+.solved .heading .eyebrow{color:#51401f}
+.solved #new{background:#ffdf96;color:#253039;border-color:#ffefc7}
+.solved #status{font-weight:700;color:#ffe4a7}
+@media(prefers-reduced-motion:no-preference){.solved .heading{animation:win-in .32s ease-out}@keyframes win-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}}

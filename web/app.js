@@ -69,7 +69,11 @@ function tools(g){const t=$('tools');t.replaceChildren();
 }
 function render(){
   const g=game(),[title,icon,series]=meta[g.mode];document.body.dataset.mode=g.mode;
-  $('title').textContent=title;$('emblem').textContent=icon;$('series').textContent=series.toUpperCase();$('level').textContent=levels[g.d];$('code').textContent='#'+g.seed.toString(16).padStart(8,'0').toUpperCase();
+  const solved=g.status==='won';
+  document.body.classList.toggle('solved',solved);
+  $('title').textContent=solved?'¡Ganaste!':title;$('emblem').textContent=solved?'★':icon;
+  $('series').textContent=(solved?title:series).toUpperCase();$('new').textContent=solved?'Otro reto':'Nuevo';
+  $('level').textContent=levels[g.d];$('code').textContent='#'+g.seed.toString(16).padStart(8,'0').toUpperCase();
   board.replaceChildren();board.style.setProperty('--n',g.n);board.setAttribute('aria-label',`Tablero de ${title}`);
   if(g.mode==='nonogram'){board.append(el('span'));g.hints[1].forEach(c=>board.append(el('span','clue',c.join('\n')||'0')));}
   for(let i=0;i<g.n*g.n;i++){
@@ -96,6 +100,6 @@ function render(){
   }
   tools(g);$('undo').disabled=!session().history.length;
   const progress={nonogram:'Usa los grupos de las pistas.',mines:g.mode==='mines'?`Banderas: ${g.flags.filter(Boolean).length} / ${g.total}`:'',lights:g.mode==='lights'?`Luces encendidas: ${g.lamps.filter(Boolean).length}`:'',flow:g.mode==='flow'?`Líneas completas: ${g.paths.filter((p,k)=>p.length>1&&g.pairs[k].includes(p.at(-1))).length} / ${g.pairs.length}`:'',soko:'Camina o empuja una caja.'};
-  $('status').textContent=!saveOK?'No se pudo guardar en este dispositivo.':g.status==='won'?'¡Resuelto! Toca Nuevo para otro reto.':g.status==='lost'?'¡Mina! Puedes deshacer o empezar de nuevo.':note||progress[g.mode];
+  $('status').textContent=!saveOK?'No se pudo guardar en este dispositivo.':solved?`¡Resuelto! Completaste ${title} en dificultad ${levels[g.d].toLowerCase()}.`:g.status==='lost'?'¡Mina! Puedes deshacer o empezar de nuevo.':note||progress[g.mode];
 }
 save();render();
