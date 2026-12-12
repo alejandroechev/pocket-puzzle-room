@@ -7,7 +7,7 @@ Once juegos sin conexión: Nonogramas, Buscaminas, Luces fuera, Conexiones, Soko
 - **Sudoku, KenKen, Kakuro:** generated solutions and clues with uniqueness-checked digit removal. Difficulty changes clue density or grid size; some digits remain as fixed clues.
 - **2048 / Threes:** seeded tile streams, directional swipes or buttons, separate full-slide and one-step merge rules, and three target values. These are goal-based variants, not guaranteed wins.
 - **Mahjong solitaire:** layered compact layouts with a generated sequence of legal matching pairs. Match the same inscription; a tile must be uncovered and unblocked on at least one horizontal side.
-- **Nonograms:** random clue grids accepted when row/column constraint propagation determines every cell.
+- **Nonograms:** the first three tiers use line deductions. **Experto** draws from 1,024 preverified 9×9 puzzles where line deductions stall and one or two single-cell contradiction proofs finish the grid. Rebuild the offline seed bank with `node scripts/build-expert-bank.js`.
 - **Minesweeper:** seeded mine placement after the first opening, excluding its neighborhood. Three board sizes/densities; not guaranteed guess-free.
 - **Lights Out:** scramble by legal presses and check minimum solution length by first-row enumeration and row chasing.
 - **Connections:** reshape a spanning grid path with backbite moves and split it into disjoint endpoint routes. Full coverage is guaranteed; alternative solutions are allowed.

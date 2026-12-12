@@ -1,6 +1,7 @@
 // All cell indices are row-major. The seed plus game and difficulty reproduce a level.
 import {numberGame} from './numbers.js';
 import {mahjongGame,mergeGame} from './tiles.js';
+import {expertSeeds} from './expert-seeds.js';
 export const modes=['nonogram','mines','lights','flow','soko','sudoku','2048','threes','mahjong','kenken','kakuro'];
 export function random(seed){
   let a=seed>>>0;
@@ -31,8 +32,8 @@ function lineOptions(n,c){
     patterns.set(key,masks);
   }return patterns.get(key);
 }
-export function solveNonogram(n,hints){
-  const a=Array(n*n).fill(-1);let changed;
+function propagate(n,hints,a,maxSweeps=Infinity){
+  let changed,sweeps=0;
   do{changed=false;
     for(let axis=0;axis<2;axis++)for(let i=0;i<n;i++){
       const idx=Array.from({length:n},(_,j)=>axis?j*n+i:i*n+j);
@@ -41,11 +42,41 @@ export function solveNonogram(n,hints){
       const common=ok.reduce((x,y)=>x&y),any=ok.reduce((x,y)=>x|y);
       idx.forEach((p,j)=>{if(a[p]<0&&((common^any)&(1<<j))===0){a[p]=(common>>j)&1;changed=true;}});
     }
-  }while(changed);
-  return a.every(v=>v>=0)?a:null;
+  }while(changed&&++sweeps<maxSweeps);
+  return a;
+}
+export function solveNonogram(n,hints){
+  const a=propagate(n,hints,Array(n*n).fill(-1));
+  return a?.every(v=>v>=0)?a:null;
+}
+// Only commit a cell when its opposite contradicts a clue within two sweeps.
+// Thus every step is forced; a completed grid is also a uniqueness proof.
+export function expertProof(n,hints){
+  const a=Array(n*n).fill(-1);let probes=0;
+  while(propagate(n,hints,a)){
+    if(!a.includes(-1))return probes?{answer:a,probes}:null;
+    if(probes===2)return null;
+    let forced=false;
+    for(let i=0;i<a.length&&!forced;i++)if(a[i]<0){
+      for(const v of [0,1]){
+        const trial=a.slice();trial[i]=v;
+        if(!propagate(n,hints,trial,2)){a[i]=1-v;forced=true;probes++;break;}
+      }
+    }
+    if(!forced)return null;
+  }
+  return null;
+}
+export function expertCandidate(seed){
+  const r=random(seed),density=.43+r()*.18;
+  return cells(9).map(()=>+(r()<density));
 }
 function nonogram(g,r){
   const n=g.n;
+  if(g.d===3){
+    const a=expertCandidate(pick(expertSeeds,r));
+    return Object.assign(g,{answer:a,hints:clues(a,n),marks:Array(n*n).fill(0)});
+  }
   for(let t=0;t<1000;t++){
     const density=.42+r()*.24,a=cells(n).map(()=>+(r()<density)),h=clues(a,n);
     if(h.flat().some(c=>!c.length||c[0]===n)||!solveNonogram(n,h))continue;
@@ -170,7 +201,7 @@ export function generate(mode,d,seed){
   if(['sudoku','kenken','kakuro'].includes(mode))return numberGame(mode,d,seed,random(seed));
   if(mode==='mahjong')return mahjongGame(d,seed,random(seed));
   if(mode==='2048'||mode==='threes')return mergeGame(mode,d,seed);
-  const n=({nonogram:[5,7,9],mines:[8,10,12],lights:[3,4,5],flow:[5,6,8],soko:[6,7,8]})[mode][d];
+  const n=({nonogram:[5,7,9,9],mines:[8,10,12],lights:[3,4,5],flow:[5,6,8],soko:[6,7,8]})[mode][d];
   const g={mode,d,seed:seed>>>0,n,status:'playing'},r=random(seed);
   if(mode==='nonogram')return nonogram(g,r);
   if(mode==='lights')return lights(g,r);

@@ -16,7 +16,7 @@ const meta={
   flow:['Conexiones','⌁','Trazos de color','Une los extremos con la misma letra sin cruzar líneas y cubre toda la cuadrícula. Arrastra desde un extremo o toca las casillas consecutivas. Para corregir, toca una parte de la línea; para rehacerla, toca su extremo.'],
   soko:['Sokoban','▣','El almacén','Empuja todas las cajas sobre los objetivos ◇. Solo puedes empujar una a la vez, nunca tirar de ella. Usa las flechas, toca suelo libre para caminar o toca una caja adyacente para empujar. Deshacer te saca de un rincón.']
 };
-const levels=['Fácil','Media','Difícil'],details={nonogram:['5 × 5','7 × 7','9 × 9'],mines:['8 × 8 · 8 minas','10 × 10 · 16 minas','12 × 12 · 27 minas'],lights:['3 × 3 · al menos 2 toques','4 × 4 · al menos 5 toques','5 × 5 · al menos 9 toques'],flow:['5 × 5 · 4 líneas','6 × 6 · 5 líneas','8 × 8 · 7 líneas'],soko:['6 × 6 · 2 cajas','7 × 7 · 3 cajas','8 × 8 · 4 cajas']};
+const levels=['Fácil','Media','Difícil','Experto'],details={nonogram:['5 × 5','7 × 7','9 × 9','9 × 9 · deduce por contradicción'],mines:['8 × 8 · 8 minas','10 × 10 · 16 minas','12 × 12 · 27 minas'],lights:['3 × 3 · al menos 2 toques','4 × 4 · al menos 5 toques','5 × 5 · al menos 9 toques'],flow:['5 × 5 · 4 líneas','6 × 6 · 5 líneas','8 × 8 · 7 líneas'],soko:['6 × 6 · 2 cajas','7 × 7 · 3 cajas','8 × 8 · 4 cajas']};
 const colors=['#ffc16e','#83c9ff','#a5dc95','#e6a1e2','#f08485','#71daca','#d0b7ff'];
 Object.assign(details,{sudoku:['Más pistas','Menos pistas','Mínima ayuda'],'2048':['Objetivo 256','Objetivo 1024','Objetivo 2048'],threes:['Objetivo 96','Objetivo 384','Objetivo 768'],mahjong:['6 columnas','7 columnas','8 columnas'],kenken:['4 × 4','5 × 5','6 × 6'],kakuro:['5 × 5','6 × 6','7 × 7']});
 const $=id=>document.getElementById(id),key='sala-logica-v1',seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
@@ -37,14 +37,17 @@ function choose(mode){
   const c=dialog(`Nuevo · ${meta[mode][0]}`),s=data.sessions[mode];let d=s?.g.d??0;
   c.append(el('p','','Elige la dificultad. Se generará otro tablero y se reemplazará solo esta partida.'));
   const list=el('div','levels');const refresh=()=>[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===d)));
-  levels.forEach((v,i)=>list.append(button(`${v} — ${details[mode][i]}`,()=>{d=i;refresh();})));refresh();
+  details[mode].forEach((detail,i)=>list.append(button(`${levels[i]} — ${detail}`,()=>{d=i;refresh();})));refresh();
   c.append(list,button('Generar partida',()=>{setup(mode,d);data.mode=mode;resetTools();save();$('sheet').close();render();},'primary'));
 }
 $('library').onclick=()=>{const c=dialog('Sala de juegos');for(const mode of modes){
   const s=data.sessions[mode],b=button('',()=>{if(!s)return choose(mode);data.mode=mode;resetTools();save();$('sheet').close();render();},'choice');
   b.append(el('span','glyph',meta[mode][1]));const label=el('span');label.append(el('strong','',meta[mode][0]),el('small','',s?`${levels[s.g.d]} · ${s.g.status==='won'?'Resuelto':s.g.status==='lost'?'Terminado':'Continuar'}`:meta[mode][2]));b.append(label);c.append(b);
 }};
-$('new').onclick=()=>choose(data.mode);$('help').onclick=()=>dialog(`Cómo jugar · ${meta[data.mode][0]}`).append(el('p','',meta[data.mode][3]));
+$('new').onclick=()=>choose(data.mode);$('help').onclick=()=>{
+  const c=dialog(`Cómo jugar · ${meta[data.mode][0]}`);c.append(el('p','',meta[data.mode][3]));
+  if(data.mode==='nonogram'&&game().d===3)c.append(el('p','','En Experto, cuando las pistas de una sola línea ya no basten, usa Duda para probar una hipótesis. Si al seguir sus consecuencias una pista resulta imposible, la casilla debe tener el valor contrario. No necesitas adivinar.'));
+};
 $('close').onclick=()=>$('sheet').close();
 $('restart').onclick=()=>{const c=dialog('¿Reiniciar este tablero?');c.append(el('p','','Volverás al principio del mismo nivel.'),button('Reiniciar tablero',()=>{const g=game();session().g=generate(g.mode,g.d,g.seed);session().history=[];resetTools();save();$('sheet').close();render();},'primary'));};
 $('undo').onclick=()=>{if(!session().history.length)return;session().g=JSON.parse(session().history.pop());resetTools();save();render();};
